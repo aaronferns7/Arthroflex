@@ -91,7 +91,7 @@ export function PatientReport({ id, role }: { id: string; role: Role }) {
               <Fact label={t('symmetry')} value={`${patient.motion.symmetry}%`} />
               <Fact label={t('smoothness')} value={`${patient.motion.smoothness}/100`} />
             </div>
-            <div className="mt-4 rounded-2xl border border-ink-100 p-3"><div className="mb-1 flex justify-between text-xs text-ink-500"><span>{t('flexionCurve')}</span><span>0–150°</span></div><div className="h-24">{patient.trace && <Sparkline values={patient.trace} max={150} />}</div></div>
+            <div className="mt-4 rounded-2xl border border-ink-100 p-3"><div className="mb-1 flex justify-between text-xs text-ink-500"><span>{t('flexionCurve')}</span><span>0–150°</span></div><div className="h-24">{patient.trace && <Sparkline values={patient.trace} max={150} color={riskColorVar[d.risk]} />}</div></div>
           </div>
         </div>
       </Card></Reveal>

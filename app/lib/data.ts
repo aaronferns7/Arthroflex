@@ -55,15 +55,61 @@ export const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); retur
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
 const daysAgo = (n: number, hour = 10, minute = 0) => { const d = new Date(today().getTime() - n * DAY); d.setHours(hour, minute, 0, 0); return d.toISOString() }
 
-/** A plausible flexion trace (degrees) for 5 knee bends reaching `peak`. */
-export function makeTrace(peak: number, extension: number, seed: number, samples = 120) {
+export type TraceInput = { flexion: number; extension: number; symmetry: number; smoothness: number }
+
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
+
+/**
+ * Flexion trace (degrees) for 5 knee bends, shaped by the patient's own readings:
+ * - `flexion` sets the best peak and `extension` the floor the knee returns to;
+ * - low `smoothness` adds a guarded mid-range "catch", uneven rep timing, pauses, tremor and incomplete returns;
+ * - low `symmetry` makes alternate bends weaker; fatigue lowers later peaks more for stiffer knees.
+ * Seeded, so a patient always shows the same curve.
+ */
+export function makeTrace(m: TraceInput, seed: number, samples = 120) {
   const r = rng(seed)
-  return Array.from({ length: samples }, (_, i) => {
-    const phase = (i / samples) * 5 * Math.PI * 2
-    const bend = (1 - Math.cos(phase)) / 2
-    return Math.round((extension + bend * (peak - extension) + (r() - 0.5) * 3) * 10) / 10
-  })
+  const reps = 5
+  const irr = clamp01((96 - m.smoothness) / 50) // 0 = fluid, 1 = very guarded
+  const asym = clamp01((99 - m.symmetry) / 22)
+  const fatigue = 0.008 + irr * 0.03
+  const strongRep = Math.floor(r() * 2) * 2 // the rep that reaches the measured peak
+  // per-rep timing, peak, floor, pause and noise phases
+  const widths = Array.from({ length: reps }, () => 1 + (r() - 0.5) * 0.7 * irr)
+  const total = widths.reduce((a, b) => a + b, 0)
+  const repInfo = widths.map((w, k) => ({
+    w: w / total,
+    peak: k === strongRep ? m.flexion : m.flexion * (1 - fatigue * Math.abs(k - strongRep)) * (k % 2 ? 1 - 0.14 * asym : 1) * (1 - r() * 0.07 * irr),
+    floor: m.extension + (k ? r() * irr * 9 : 0),
+    pause: 0.04 + irr * 0.22 * r(),
+    catchAt: 0.45 + r() * 0.2,
+    ph1: r() * Math.PI * 2, ph2: r() * Math.PI * 2,
+  }))
+  const out: number[] = []
+  for (let i = 0; i < samples; i++) {
+    let x = i / (samples - 1)
+    let k = 0
+    while (k < reps - 1 && x > repInfo[k].w) { x -= repInfo[k].w; k++ }
+    const rep = repInfo[k]
+    const nextFloor = repInfo[Math.min(reps - 1, k + 1)].floor
+    const u = clamp01(x / rep.w)
+    // active part of the rep, then a rest at the floor (longer for guarded knees)
+    const active = 1 - rep.pause
+    const v = u < active ? u / active : 1
+    let b = (1 - Math.cos(v * Math.PI * 2)) / 2
+    // guarded "catch": the knee hesitates on the way up and down
+    const h = 0.95 * irr
+    const warp = (y: number) => (h * Math.sin(2 * Math.PI * (y - rep.catchAt + 0.5))) / (2 * Math.PI)
+    b = clamp01(b + warp(b) - warp(0))
+    const floor = v < 0.5 ? rep.floor : rep.floor + (nextFloor - rep.floor) * (v - 0.5) * 2
+    const wobble = (Math.sin(u * 9 + rep.ph1) * 0.6 + Math.sin(u * 23 + rep.ph2) * 0.4) * irr * 5 * Math.sin(Math.PI * b)
+    const jitter = (r() - 0.5) * (0.8 + irr * 3)
+    out.push(Math.round((floor + b * (rep.peak - floor) + wobble + jitter) * 10) / 10)
+  }
+  return out
 }
+
+/** Stable seed from a patient id, so regenerated curves never change between visits. */
+export const seedFromId = (id: string) => { let h = 2166136261; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619); return h >>> 0 }
 
 // The six original demo patients, now with one consistent set of measurements each.
 const ORIGINAL: Omit<Patient, 'trace'>[] = [
@@ -109,7 +155,7 @@ function generatePatients(count: number): Omit<Patient, 'trace'>[] {
 }
 
 export function seedPatients(): Patient[] {
-  return [...ORIGINAL, ...generatePatients(34)].map((p, i) => ({ ...p, trace: makeTrace(p.motion.flexion, p.motion.extension, 100 + i) }))
+  return [...ORIGINAL, ...generatePatients(34)].map((p, i) => ({ ...p, trace: makeTrace(p.motion, seedFromId(p.id)) }))
 }
 
 export function derive(p: Patient): Derived {

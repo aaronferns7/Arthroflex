@@ -10,7 +10,7 @@ import { useStore } from '@/lib/store'
 import { DISTRICTS } from '@/lib/maharashtra'
 import { fmtBmi, fmtDate, fmtDeg, fmtPct } from '@/lib/format'
 import type { Risk } from '@/lib/scoring'
-import { Avatar, Button, Card, Chip, EmptyState, Num, RiskPill, Sheet, Pill, Gauge } from '@/components/ui'
+import { Avatar, Button, Card, Chip, EmptyState, Num, RiskPill, Sheet, Pill, Gauge, riskColorVar } from '@/components/ui'
 import { Page, Reveal, Stagger, StaggerItem } from '@/components/motion'
 import { PageHeader, notify } from '@/components/shell'
 import { filterRows } from '@/components/field/patients'
@@ -80,7 +80,7 @@ export function CaseDrawer({ row, onClose }: { row?: Row; onClose: () => void })
       <div className="eyebrow">{t('clinicalCaseReview')}</div>
       <div className="mt-3 flex items-center gap-3 pr-10"><Avatar name={L(p.name)} id={p.id} size={48} /><div className="min-w-0"><h2 className="truncate text-2xl font-semibold tracking-tight">{L(p.name)}</h2><p className="text-sm text-ink-500">{tf('ageYears', { n: p.age })} · {L(p.village)}, {district(p.district)}</p></div></div>
       <div className="mt-6 flex items-center gap-5 rounded-2xl bg-ink-50/70 p-4"><Gauge value={d.score} risk={d.risk} size={104} stroke={9} /><div><RiskPill risk={d.risk} size="md" /><div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm"><span className="text-ink-500">{t('bmi')}</span><span className="tnum font-semibold">{fmtBmi(d.bmi)}</span><span className="text-ink-500">{t('pain')}</span><span className="font-semibold">{pain(p.pain)}</span><span className="text-ink-500">{t('occupation')}</span><span className="font-semibold">{occupation(p.occupation)}</span></div></div></div>
-      <div className="mt-6"><div className="mb-2 flex justify-between text-xs text-ink-500"><span>{t('flexionCurve')}</span><span className="tnum">{t('maxFlexion')} {fmtDeg(p.motion.flexion)}</span></div><div className="h-20 rounded-xl border border-ink-100 p-2">{p.trace && <Sparkline values={p.trace} max={150} />}</div></div>
+      <div className="mt-6"><div className="mb-2 flex justify-between text-xs text-ink-500"><span>{t('flexionCurve')}</span><span className="tnum">{t('maxFlexion')} {fmtDeg(p.motion.flexion)}</span></div><div className="h-20 rounded-xl border border-ink-100 p-2">{p.trace && <Sparkline key={p.id} values={p.trace} max={150} color={riskColorVar[d.risk]} />}</div></div>
       <h3 className="mt-6 text-sm font-semibold">{t('whyFlagged')}</h3>
       <div className="mt-3"><ContributorBars items={d.contributors} /></div>
       <p className="mt-6 flex gap-2 rounded-xl bg-brand-50 p-3 text-sm text-brand-800"><Sparkles size={16} className="mt-0.5 shrink-0" />{t('drawerInsight')}</p>

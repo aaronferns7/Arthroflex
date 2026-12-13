@@ -7,7 +7,7 @@ import { useLang, LANGUAGE_NAMES, type Key } from '@/lib/i18n'
 import { navigate } from '@/lib/router'
 import { useStore, type Draft } from '@/lib/store'
 import { DISTRICTS } from '@/lib/maharashtra'
-import { derive, makeTrace, type Patient } from '@/lib/data'
+import { derive, makeTrace, seedFromId, type Patient } from '@/lib/data'
 import { bmiOf, PAIN_LEVELS, OCCUPATIONS, type Occupation, type PainLevel, type MotionReadings } from '@/lib/scoring'
 import { profileFor, useImuCapture, CAPTURE_SECONDS, BENDS, IMU_RATE_HZ } from '@/lib/imu'
 import { speak, stopSpeaking } from '@/lib/speech'
@@ -35,7 +35,7 @@ export function patientFromDraft(draft: Draft, existing?: Patient): Patient {
     sex: draft.sex, age: Number(draft.age), phone: draft.phone, district: draft.district, occupation: draft.occupation,
     heightCm: Number(draft.heightCm), weightKg: Number(draft.weightKg), squatting: draft.squatting, stiffness: draft.stiffness, injury: draft.injury, pain: draft.pain,
     motion, screenedAt: new Date().toISOString(), synced: false, reviewed: false,
-    trace: draft.trace.length ? draft.trace : makeTrace(motion.flexion, motion.extension, 7),
+    trace: draft.trace.length ? draft.trace : makeTrace(motion, seedFromId(name + draft.age)),
   }
 }
 

@@ -6,7 +6,7 @@
  */
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
-import { seedPatients, seedReferrals, type Patient, type Referral, type ReferralStatus } from '@/lib/data'
+import { makeTrace, seedFromId, seedPatients, seedReferrals, type Patient, type Referral, type ReferralStatus } from '@/lib/data'
 import type { MotionReadings, Occupation, PainLevel, SquatBand, StiffBand } from '@/lib/scoring'
 
 export type Role = 'field' | 'doctor'
@@ -104,5 +104,12 @@ export const useStore = create<State>()(persist((set, get) => ({
 }), {
   name: 'arthroflex-demo-v2',
   storage: createJSONStorage(() => localStorage),
+  // v1: flexion curves are now generated from each patient's own readings; rebuild curves saved by older versions
+  version: 1,
+  migrate: (persisted, from) => {
+    const s = persisted as Partial<State>
+    if (from < 1 && s.patients) s.patients = s.patients.map((p) => ({ ...p, trace: makeTrace(p.motion, seedFromId(p.id)) }))
+    return s as State
+  },
   partialize: (s) => ({ role: s.role, patients: s.patients, referrals: s.referrals, lastSyncAt: s.lastSyncAt, syncedToday: s.syncedToday, notices: s.notices, voicePrompts: s.voicePrompts, draft: s.draft, step: s.step, online: s.online }),
 }))
