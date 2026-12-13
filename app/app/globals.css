@@ -1,0 +1,163 @@
+@import 'tailwindcss';
+
+/*
+ * ArthroFlex design tokens.
+ * Every colour, radius, shadow and duration used by components comes from here.
+ * Components use Tailwind utilities generated from these tokens (bg-brand-600, text-ink-700, rounded-card …).
+ */
+@theme {
+  /* Typography */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, 'Noto Sans Devanagari', sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* 8-step type scale (px): 12 14 16 18 24 32 48 72 — the only sizes available */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-4xl: 2rem;
+  --text-4xl--line-height: 2.375rem;
+  --text-6xl: 3rem;
+  --text-6xl--line-height: 1.05;
+  --text-8xl: 4.5rem;
+  --text-8xl--line-height: 1;
+
+  /* Neutrals: cool slate, canvas → ink */
+  --color-canvas: #f6f9f9;
+  --color-surface: #ffffff;
+  --color-ink-50: #f1f5f6;
+  --color-ink-100: #e4ebec;
+  --color-ink-200: #cfdadc;
+  --color-ink-300: #aebfc2;
+  --color-ink-400: #869a9e;
+  --color-ink-500: #637a7f;
+  --color-ink-600: #4a5f64;
+  --color-ink-700: #33474c;
+  --color-ink-800: #1d3136;
+  --color-ink-900: #0e2a30;
+
+  /* Brand teal (kept from the original ArthroFlex identity, #087f83) */
+  --color-brand-50: #eaf8f7;
+  --color-brand-100: #cdeeec;
+  --color-brand-200: #9fdcd8;
+  --color-brand-300: #63c2bd;
+  --color-brand-400: #2ea5a2;
+  --color-brand-500: #0f8f90;
+  --color-brand-600: #087f83;
+  --color-brand-700: #0a666b;
+  --color-brand-800: #0d5256;
+  --color-brand-900: #0e3f43;
+
+  /* Warm accent: highlights, live hotspot, motion emphasis */
+  --color-accent-50: #fff3ec;
+  --color-accent-100: #ffe1d1;
+  --color-accent-300: #ffab80;
+  --color-accent-500: #f2733d;
+  --color-accent-600: #dd5a24;
+  --color-accent-700: #b4461a;
+
+  /* Semantic risk (tint / solid / text) — AA on white for the text shades */
+  --color-low-50: #e9f7f0;
+  --color-low-500: #1f9d6b;
+  --color-low-700: #12704b;
+  --color-moderate-50: #fdf4e3;
+  --color-moderate-500: #e09a1f;
+  --color-moderate-700: #8f5d07;
+  --color-high-50: #fdeceb;
+  --color-high-500: #e0514b;
+  --color-high-700: #a8302b;
+
+  /* Data series (same order in every chart) */
+  --color-series-1: #087f83;
+  --color-series-2: #f2733d;
+  --color-series-3: #7c6ff0;
+  --color-series-4: #e09a1f;
+  --color-series-5: #3a86d8;
+
+  /* Radius: input / card / panel */
+  --radius-field: 0.5rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
+
+  /* Elevation */
+  --shadow-soft: 0 1px 2px rgb(14 42 48 / 0.04), 0 2px 8px rgb(14 42 48 / 0.04);
+  --shadow-lift: 0 2px 4px rgb(14 42 48 / 0.04), 0 12px 32px rgb(14 42 48 / 0.08);
+  --shadow-float: 0 8px 16px rgb(14 42 48 / 0.06), 0 32px 64px rgb(14 42 48 / 0.12);
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-pulse-ring: pulse-ring 2.2s var(--ease-out-soft) infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-breathe: breathe 5s ease-in-out infinite;
+
+  @keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 0.7; }
+    100% { transform: scale(2.4); opacity: 0; }
+  }
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+  @keyframes breathe {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-6px) scale(1.01); }
+  }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button, [role='button'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--color-brand-100); }
+  input, select, textarea { font: inherit; color: inherit; }
+}
+
+@layer components {
+  .tnum { font-variant-numeric: tabular-nums; }
+  .eyebrow { font-size: var(--text-xs); line-height: 1rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-500); }
+  .glass { background: rgb(255 255 255 / 0.86); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); }
+  .grid-paper {
+    background-image: linear-gradient(var(--color-ink-100) 1px, transparent 1px), linear-gradient(90deg, var(--color-ink-100) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-ink-50) 0px, var(--color-ink-100) 120px, var(--color-ink-50) 240px);
+    background-size: 800px 100%;
+    animation: var(--animate-shimmer);
+  }
+  .field {
+    width: 100%; height: 2.75rem; padding: 0 0.875rem; border-radius: var(--radius-field);
+    border: 1px solid var(--color-ink-200); background: var(--color-surface); font-size: var(--text-sm);
+    transition: border-color 150ms, box-shadow 150ms;
+  }
+  .field:hover { border-color: var(--color-ink-300); }
+  .field:focus { outline: none; border-color: var(--color-brand-500); box-shadow: 0 0 0 4px rgb(15 143 144 / 0.12); }
+  .field[aria-invalid='true'] { border-color: var(--color-high-500); box-shadow: 0 0 0 4px rgb(224 81 75 / 0.1); }
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: var(--color-ink-200) transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
